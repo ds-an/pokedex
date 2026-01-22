@@ -103,6 +103,7 @@ func commandCatch(cfg *config, arg string) error {
 		cfg.pokedex)
 	if caught {
 		fmt.Printf("%s was caught\n", arg)
+		fmt.Println("You may now inspect it with the inspect command.")
 	}
 	if !caught {
 		fmt.Printf("%s escaped\n", arg)
@@ -117,6 +118,14 @@ func commandInspect(cfg *config, arg string) error {
 		return nil
 	}
 	fmt.Printf("Name: %s\nHeight: %d\n", pokemonInfo.Name, pokemonInfo.Height)
+	return nil
+}
+
+func commandDisplayPokedex(cfg *config, arg string) error {
+	fmt.Println("Your Pokedex:")
+	for pokemonName := range cfg.pokedex {
+		fmt.Printf(" - %s\n", pokemonName)
+	}
 	return nil
 }
 
@@ -155,6 +164,11 @@ func getCommands() map[string]cliCommand {
 			name:        "inspect",
 			description: "Displays info on a specified pokemon, if it is already caught",
 			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Displays your full Pokedex",
+			callback:    commandDisplayPokedex,
 		},
 	}
 	return commands

@@ -14,12 +14,3 @@ func catchPokemon(pokemon pokeapi.Pokemon, pokedex map[string]pokeapi.Pokemon) b
 	}
 	return false
 }
-
-// func inspectPokemon(pokemon pokeapi.Pokemon, pokedex map[string]pokeapi.Pokemon) {
-// 	pokemonInfo, ok := pokedex[pokemon.Name]
-// 	if !ok {
-// 		fmt.Println("you have not caught that pokemon")
-// 		return
-// 	}
-// 	fmt.Printf("Name: %s\nHeight: %d\n", pokemonInfo.Name,  pokemonInfo.Height)
-// }
