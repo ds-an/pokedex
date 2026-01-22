@@ -19,6 +19,7 @@ type config struct {
 	pokeapiClient       pokeapi.Client
 	nextLocationURL     *string
 	previousLocationURL *string
+	pokedex             map[string]pokeapi.Pokemon
 }
 
 func cleanInput(text string) []string {
@@ -86,6 +87,39 @@ func commandExplore(cfg *config, arg string) error {
 	return nil
 }
 
+func commandCatch(cfg *config, arg string) error {
+	pokemonInfo, err :=
+		cfg.pokeapiClient.GetPokemonInfo(arg)
+	if err != nil {
+		fmt.Println("no such pokemon exists")
+		return err
+	}
+	if _, ok := cfg.pokedex[arg]; ok {
+		fmt.Printf("%s was already caught\n", arg)
+		return nil
+	}
+	fmt.Printf("Throwing a Pokeball at %s...\n", arg)
+	caught := catchPokemon(pokemonInfo,
+		cfg.pokedex)
+	if caught {
+		fmt.Printf("%s was caught\n", arg)
+	}
+	if !caught {
+		fmt.Printf("%s escaped\n", arg)
+	}
+	return nil
+}
+
+func commandInspect(cfg *config, arg string) error {
+	pokemonInfo, ok := cfg.pokedex[arg]
+	if !ok {
+		fmt.Println("you have not caught that pokemon")
+		return nil
+	}
+	fmt.Printf("Name: %s\nHeight: %d\n", pokemonInfo.Name, pokemonInfo.Height)
+	return nil
+}
+
 func getCommands() map[string]cliCommand {
 	commands := map[string]cliCommand{"exit": {
 		name:        "exit",
@@ -112,6 +146,16 @@ func getCommands() map[string]cliCommand {
 			description: "Displays all pokemon in a specified location area",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Tries to catch a specified pokemon",
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Displays info on a specified pokemon, if it is already caught",
+			callback:    commandInspect,
+		},
 	}
 	return commands
 }
@@ -119,10 +163,11 @@ func getCommands() map[string]cliCommand {
 func simpleRepl() {
 	commands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
-	baseURL := "https://pokeapi.co/api/v2/location-area/"
+	baseLocationURL := "https://pokeapi.co/api/v2/location-area/"
 	cfg := config{
 		pokeapiClient:   pokeapi.NewClient(),
-		nextLocationURL: &baseURL,
+		nextLocationURL: &baseLocationURL,
+		pokedex:         map[string]pokeapi.Pokemon{},
 	}
 
 	for {
@@ -135,17 +180,14 @@ func simpleRepl() {
 		if len(cleanLine) > 1 {
 			arg = strings.ToLower(cleanLine[1])
 		}
-		commandUnknown := true
-		for s, command := range commands {
-			if s == firstWord {
-				commandUnknown = false
-				err := command.callback(&cfg, arg)
-				if err != nil {
-					fmt.Println(err)
-				}
+		command, ok := commands[firstWord]
+		if ok {
+			err := command.callback(&cfg, arg)
+			if err != nil {
+				fmt.Println(err)
 			}
 		}
-		if commandUnknown {
+		if !ok {
 			fmt.Println("Unknown command")
 		}
 	}
