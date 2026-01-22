@@ -2,14 +2,14 @@
 package pokeapi
 
 import (
-	// "io"
-	// "log"
+	"github.com/ds-an/pokedex/internal/pokecache"
 	"net/http"
 	"time"
 )
 
 type Client struct {
 	httpClient *http.Client
+	cache      *pokecache.Cache
 }
 
 func NewClient() Client {
@@ -17,5 +17,6 @@ func NewClient() Client {
 		httpClient: &http.Client{
 			Timeout: time.Second * 5,
 		},
+		cache: pokecache.NewCache(time.Second * 5),
 	}
 }
